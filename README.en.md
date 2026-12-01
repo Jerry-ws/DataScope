@@ -2,9 +2,19 @@
 
 [中文](README.md)
 
-Once the data gets large, Pandas slows down. Analysis reports often give a single number with no confidence interval and no word on whether the conclusion survives a different specification. LLMs look good at writing SQL, but they are rarely measured on questions nobody has looked at before.
+At tens of millions of rows, the choice of query engine and how the data is stored can make the same query tens of times slower or faster. Analysis reports often give a single number with no confidence interval and no word on whether the conclusion survives a different specification. LLMs look good at writing SQL, but they are rarely measured on questions nobody has looked at before.
 
-**DataScope** takes one year of real NYC taxi data (40.1M trips) and puts data cleaning, query performance, statistical analysis and LLM Text-to-SQL evaluation into one tool. Every conclusion comes with its SQL, a statistical test and a result file, and when a different specification changes the answer, that is listed too.
+**DataScope** takes one year of real NYC taxi data (40.1M trips) and puts data cleaning, query performance, statistical analysis and LLM Text-to-SQL evaluation into one tool. Performance comparisons come with their test conditions and raw timings; statistical conclusions come with confidence intervals, tests and every specification that was run, and when a different specification changes the answer, that is listed too.
+
+## Key results
+
+| Area | Result |
+|---|---|
+| Query engines (40M rows, join + aggregate) | DuckDB 0.078 s, Polars 0.20 s, PostgreSQL 1.51 s, Pandas 2.88 s |
+| Data layout (10M rows, one-day filter) | sorted by time it reads 2 of 82 row groups, 49.5 ms → 7.2 ms |
+| Text-to-SQL (70 sealed questions, run once) | zero-shot 82.9%, agent 90.0%, agent + RAG tools 87.1%; neither pre-specified comparison is significant |
+| Statistics | the total rain effect is not robust, the shift toward short trips is; the congestion-pricing effect is not identifiable (placebo fails) |
+| Anomaly detection | 985k zone-hours, 3,507 anomalies at FDR 1%; F1 0.80 on the labeled NAB data |
 
 ## Method
 
@@ -21,7 +31,33 @@ flowchart TD
 - **ETL**: rows that fail a rule (negative amounts, zero distance, duplicates, dates out of range) move to a quarantine table with the reason, instead of being deleted; clean plus quarantine always equals raw, and a test checks it. Each batch records metrics such as null rates and mean fare, and raises an alert when a metric moves more than 4 standard deviations from earlier batches.
 - **Data layout**: trips are written to Parquet sorted by pickup time and partitioned by month. A one-day query lets DuckDB skip row groups using their min/max values.
 - **Statistics**: every question is run under several specifications with one designated as primary; which one, why, and which specifications disagree are all reported. DiD with few treated zones uses the wild cluster bootstrap for confidence intervals. If the placebo test fails, the conclusion is "not identifiable".
-- **Text-to-SQL evaluation**: test-suite accuracy. A query counts as correct only if it matches on 4 database versions (full, first month, last two months, 10% sample), which catches SQL with hard-coded dates or answers.
+- **Text-to-SQL evaluation**: test-suite accuracy. A query counts as correct only if it matches on 4 database versions (full, first month, last two months, 10% sample). This lowers the risk of queries that are right by chance or have hard-coded dates or answers, but it does not prove a query means the same thing on every possible database.
+
+### Main formulas
+
+Test-suite accuracy ($R_{i,k}$ is the result of question $i$ on database version $k$):
+
+```math
+\mathrm{TS} = \frac{1}{N}\sum_{i=1}^{N}\ \prod_{k=1}^{4} \mathbf 1\bigl[R^{\mathrm{pred}}_{i,k} = R^{\mathrm{gold}}_{i,k}\bigr]
+```
+
+Congestion-pricing DiD for zone $z$ and day $t$, weighted by each zone's mean daily trips before the policy (WLS), standard errors clustered by zone, confidence intervals from the wild cluster bootstrap:
+
+```math
+\log(1 + Y_{zt}) = \alpha_z + \gamma_t + \beta\,(\mathrm{Treat}_z \times \mathrm{Post}_t) + \varepsilon_{zt}
+```
+
+The effect in percent is $e^{\beta} - 1$. The triple difference stacks the same window one year earlier (364 days back, weekdays aligned), replaces zone fixed effects with zone × year effects, lets $\delta$ absorb the seasonal pattern shared by both years, and reads the policy effect from $\beta_3$:
+
+```math
+\log(1 + Y_{zty}) = \alpha_{zy} + \gamma_t + \delta\,(\mathrm{Treat}_z \times \mathrm{Post}_t) + \beta_3\,(\mathrm{Treat}_z \times \mathrm{Post}_t \times \mathrm{PolicyYear}_y) + \varepsilon_{zty}
+```
+
+Anomaly detection uses Benjamini–Hochberg: sort the $m$ p-values and reject the first $k$:
+
+```math
+k = \max\Bigl\{\, i : p_{(i)} \le \tfrac{i}{m}\, q \,\Bigr\}, \qquad q = 0.01
+```
 
 ### The four Text-to-SQL systems
 
@@ -35,7 +71,7 @@ flowchart TD
 Before the test set, the pipeline was checked on a development set:
 
 - 70 development questions, used to change code and prompts.
-- 70 test questions, written and self-validated by a separate Claude session that had not seen the system code or the development failures, then sealed with only their SHA-256 recorded.
+- 70 test questions, written and self-validated by a separate LLM session (Claude) that was given neither the code of the systems under test nor the development error logs, then sealed with only their SHA-256 recorded.
 - Before the test run, hashes of all code and the knowledge base were frozen (`results/text2sql_freeze.json`) and two comparisons were fixed in advance: agent vs zero-shot, and agent + RAG tools vs agent, each with an exact McNemar test and Holm correction.
 
 ## Data
@@ -51,7 +87,7 @@ Before the test set, the pipeline was checked on a development set:
 
 ### Query engines and data layout
 
-Same machine (i7-13620H, 16 GB RAM), 16 threads for every engine, a fresh process per cell, load and query timed separately, median of 5 runs:
+Same machine (i7-13620H, 16 GB RAM), the same 16-thread budget for every engine (how much each one actually parallelises differs), a fresh process per cell, load and query timed separately, median of 5 runs. Peak memory is the RSS increase over a baseline taken after the libraries are imported:
 
 | 40M rows | Load | Join + aggregate | Peak memory |
 |---|---|---|---|
@@ -67,7 +103,7 @@ Same machine (i7-13620H, 16 GB RAM), 16 threads for every engine, a fresh proces
 
 ### Text-to-SQL (sealed test set, 70 questions, run once)
 
-Model gemini-3.5-flash-lite, one run per question:
+Model gemini-3.5-flash-lite, one run per question. Because of the daily request limit, the final run used the quota of two Google API projects (same model, same settings):
 
 | System | Strict accuracy | 95% CI | Latency per question | Input tokens per question |
 |---|---|---|---|---|
@@ -82,10 +118,10 @@ Model gemini-3.5-flash-lite, one run per question:
 | agent + RAG tools vs agent | −2.9 pts | 3 : 5 | 0.73 | 0.73 |
 | zero-shot + RAG vs zero-shot (run afterwards) | +10.0 pts | 8 : 1 | 0.039 | — |
 
-- Neither pre-specified comparison is significant. With 70 questions only gaps of roughly 15 points or more can be detected, so this means "no evidence of a difference", not "proven equal".
-- The agent is good at questions that need real values (zone names, codes): 8/8 vs 5/8 for zero-shot. On relative-time questions ("the last 7 days") it is right 8/8 on the full database but only 5/8 across all database versions, most likely because it writes the date it looked up into the SQL. The SQL was not inspected question by question, to keep the test set sealed; this is inferred from the scores.
+- Neither pre-specified comparison is significant. For McNemar (α = 0.05, power 0.8), if about 20% of questions are right for one system and wrong for the other, 70 questions can only detect gaps of roughly 15 points or more, so this means "no evidence of a difference", not "proven equal".
+- The agent is good at questions that need real values (zone names, codes): 8/8 vs 5/8 for zero-shot. On relative-time questions ("the last 7 days") it is right 8/8 on the full database but only 5/8 across all database versions. One possible reason is that it writes the date it looked up into the SQL; the SQL was not inspected question by question, to keep the test set sealed, so this is an untested hypothesis based on the gap between database versions.
 - The agent with RAG tools searched the documents on 40% of questions and the examples on 4.3%; most of the time it queried the database directly.
-- zero-shot + RAG was first dropped because of API quota and run later with the same frozen code (hashes re-checked before the run), after the other results were known, so it is exploratory and not part of the pre-specified comparisons. Adding it to the Holm family raises its p to about 0.12. "Always show the model the documents" working better than "give it a tool and let it decide" is a hypothesis that needs a new test set to confirm.
+- zero-shot + RAG was first left out because of the API quota limit and run later with the same frozen code (hashes re-checked before the run), after the other results were known, so it is exploratory and not part of the pre-specified comparisons. Adding it to the Holm family raises its p to about 0.12. "Always show the model the documents" working better than "give it a tool and let it decide" is a hypothesis that needs a new test set to confirm.
 
 <details>
 <summary>Accuracy by category (6–8 questions each)</summary>
@@ -135,7 +171,7 @@ FastAPI plus plain JavaScript, no build step:
 - SQL editor (a single SELECT only, with timeout and row limit) and EXPLAIN ANALYZE
 - analyses: every specification, the primary one and why, placebo tests
 - data cleaning: upload any CSV / Parquet; it detects the encoding (including Big5), date formats (including Taiwan's ROC years) and European numbers, suggests cleaning rules and never changes the source file
-- AI analyst: Claude or Gemini queries the database through tools; every number in the answer has to match a query result, and numbers that don't are flagged
+- AI analyst: Claude or Gemini queries the database through tools; every number in the answer has to match a query result, and numbers that don't are flagged (a matching number does not guarantee a correct interpretation)
 
 ![Web app](docs/img/app.png)
 
@@ -157,9 +193,12 @@ Open http://127.0.0.1:8765. The synthetic data has known effects planted in it (
 - Neither method settles the effect of congestion pricing; the two winters also differ in other ways (tourism recovery, competition with Uber and similar apps).
 - Text-to-SQL covers one model, 70 questions and one run each; the questions were written by Claude and may not match how real users ask.
 - The test answers were checked automatically and by the author, without an independent human review.
-- Windows does not allow clearing the OS file cache, so "cold" means a fresh process with the files already cached.
+- The sealed test set is not published (it is kept for testing later versions), so outsiders cannot check the 70 test results question by question. The 70 development questions and their gold SQL are public (`datascope/bench/questions.yaml`) and can be used to check the whole evaluation pipeline.
+- The OS file cache was not cleared for these benchmarks (that needs administrator rights), so "cold" means a fresh process whose files may already be cached. Performance results are descriptive (medians), without significance tests.
 
 ## Reproduce
+
+Python 3.13; package versions are in `requirements.txt`.
 
 ```powershell
 pip install -r requirements.txt
@@ -181,7 +220,7 @@ Text-to-SQL needs a Gemini or Claude API key (in `.env`, see `.env.example`):
 python -m datascope rag-build                              # build the knowledge base
 python -m datascope validate-gold                          # check every gold query runs on all 4 database versions
 python -m datascope bench-c --systems zero_shot,agent --models gemini-3.5-flash-lite
-python -m datascope run-plan --plan dev                    # waits out free-tier limits, switches keys, resumes from checkpoints
+python -m datascope run-plan --plan dev                    # waits when the daily request limit is hit, then resumes from checkpoints
 ```
 
 The sealed test set is not published, so it can still be used for later versions; `final-report` prints aggregate numbers only. Data goes to `~/datascope-data` by default; set `DATASCOPE_DATA_DIR` to use another drive.

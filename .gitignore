@@ -14,3 +14,12 @@ sealed/
 docs/img/*.tmp
 *.log
 .cache/
+.codex/
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.coverage
+htmlcov/

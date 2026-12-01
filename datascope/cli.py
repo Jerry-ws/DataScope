@@ -328,7 +328,7 @@ def main(argv=None):
 
     p = sub.add_parser("run-plan", help="unattended multi-day LLM evaluation that waits out daily quota limits")
     p.add_argument("--plan", choices=["dev", "final", "final-backfill"], required=True)
-    p.add_argument("--wait-first", action="store_true", help="check the quota (probe all keys) before starting")
+    p.add_argument("--wait-first", action="store_true", help="check the quota with one probe request before starting")
     p.set_defaults(fn=cmd_run_plan)
     p = sub.add_parser("dev-review", help="pre-final checks on DEV runs: difficulty ceiling + agent_rag protocol")
     p.add_argument("--tag", default="dev-v2")
