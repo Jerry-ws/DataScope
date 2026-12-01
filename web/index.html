@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataScope · Data Science Workspace</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">◇</span> DataScope</div>
+    <div class="side-label">WORKSPACE</div>
+    <nav id="nav">
+      <a data-page="sources" class="active">Data Sources</a>
+      <a data-page="pipelines">Pipelines</a>
+      <a data-page="cleaning">Data Cleaning</a>
+      <a data-page="sql">SQL Studio</a>
+      <a data-page="analytics">Analytics</a>
+      <a data-page="performance">Performance</a>
+      <a data-page="analyst">AI Analyst</a>
+    </nav>
+    <div class="side-foot">
+      <button id="theme" class="ghost small" title="toggle theme">◐ Theme</button>
+      <div class="muted tiny" id="datadir"></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="kpis">
+      <div class="kpi"><div class="kpi-label">Total records</div><div class="kpi-val" id="k-trips">–</div></div>
+      <div class="kpi"><div class="kpi-label">Date range</div><div class="kpi-val sm" id="k-range">–</div></div>
+      <div class="kpi"><div class="kpi-label">Revenue</div><div class="kpi-val" id="k-rev">–</div></div>
+      <div class="kpi"><div class="kpi-label">Query engine</div><div class="kpi-val sm" id="k-engine">–</div></div>
+      <div class="kpi"><div class="kpi-label">AI analyst</div><div class="kpi-val sm" id="k-llm">–</div></div>
+    </header>
+
+    <!-- ============================ DATA SOURCES -->
+    <section class="page" id="page-sources">
+      <h1>Data Sources</h1>
+      <div class="grid3">
+        <div class="card">
+          <h3>Synthetic taxi data</h3>
+          <p class="muted">TLC-format data with planted effects (rain uplift, event spikes, structural break, dirty rows) so every analysis can be checked against ground truth.</p>
+          <div class="form">
+            <label>Start <input id="syn-start" value="2024-01"></label>
+            <label>Months <input id="syn-months" type="number" value="3" min="1" max="24"></label>
+            <label>Trips / month <input id="syn-rows" type="number" value="1000000" step="100000"></label>
+          </div>
+          <button id="btn-syn">Generate</button>
+        </div>
+        <div class="card">
+          <h3>NYC TLC open data</h3>
+          <p class="muted">Real yellow-taxi trip records (monthly Parquet) from the NYC Taxi &amp; Limousine Commission, plus hourly weather from Open-Meteo. ~50 MB / month.</p>
+          <div class="form"><label>Months <input id="nyc-months" value="2024-01,2024-02,2024-03"></label></div>
+          <button id="btn-nyc">Download</button>
+        </div>
+        <div class="card">
+          <h3>Upload CSV / Parquet</h3>
+          <p class="muted">Registered as a queryable view <code>ext_&lt;name&gt;</code>, ready to join with trips in SQL Studio.</p>
+          <input type="file" id="upload" accept=".csv,.parquet">
+          <button id="btn-upload">Upload</button>
+        </div>
+      </div>
+      <div class="job" id="job-box" hidden><div class="job-head"><span id="job-title"></span><span id="job-status" class="pill"></span></div><pre id="job-log"></pre></div>
+      <h2>Catalog</h2>
+      <div id="catalog"></div>
+      <h2>Raw files</h2>
+      <div id="rawfiles"></div>
+    </section>
+
+    <!-- ============================ PIPELINES -->
+    <section class="page" id="page-pipelines" hidden>
+      <h1>Pipelines</h1>
+      <div class="row">
+        <button id="btn-etl">Run incremental pipeline</button>
+        <button id="btn-etl-force" class="ghost">Reprocess all</button>
+        <span class="muted" id="pending"></span>
+      </div>
+      <div class="flow">
+        <div class="step">Raw Parquet</div><div class="arrow">→</div>
+        <div class="step">Staging</div><div class="arrow">→</div>
+        <div class="step">Quality rules</div><div class="arrow">→</div>
+        <div class="step">Clean · dedupe · enrich</div><div class="arrow">→</div>
+        <div class="step">Partitioned Parquet lake</div><div class="arrow">→</div>
+        <div class="step">trips view</div>
+      </div>
+      <h2>Alerts</h2><div id="alerts"></div>
+      <h2>Load manifest</h2><div id="manifest"></div>
+      <h2>Constraint verification (published partitions)</h2><div id="constraints"></div>
+      <h2>Row-level rules (latest check per file)</h2><div id="dq"></div>
+      <h2>Quarantine</h2><p class="muted tiny">Rejected rows are kept in the <code>quarantine</code> view with the rule that rejected them.</p><div id="quarantine"></div>
+      <h2>Batch metric history</h2><div id="metrics"></div>
+      <h2>Lineage</h2><div id="lineage"></div>
+      <h2>OpenLineage RunEvent (latest)</h2><details class="sqlblock"><summary>show JSON (job / run / inputs / outputs / columnLineage)</summary><pre id="openlineage"></pre></details>
+    </section>
+
+    <!-- ============================ DATA CLEANING (any CSV / Parquet) -->
+    <section class="page" id="page-cleaning" hidden>
+      <h1>Data Cleaning</h1>
+      <p class="muted">Upload any CSV / Parquet (e.g. a Kaggle dataset) &rarr; profile &rarr; review the suggested rules &rarr; apply &rarr; download.
+        The original file is never changed; rejected rows go to a quarantine file with the reason; nothing is imputed unless you choose it.</p>
+      <div class="row">
+        <input type="file" id="clean-file" accept=".csv,.parquet">
+        <button id="btn-clean-upload">Upload &amp; profile</button>
+        <span class="muted">or</span>
+        <select id="clean-existing"><option value="">Choose an uploaded file…</option></select>
+      </div>
+      <div id="clean-body" hidden>
+        <h2>1 · Profile <span class="muted tiny" id="clean-summary"></span></h2>
+        <div id="clean-profile"></div>
+        <h2>2 · ML checks (optional)</h2>
+        <div class="row">
+          <label>Target column <select id="clean-target"><option value="">(none)</option></select></label>
+          <label>Train/test split column <select id="clean-split"><option value="">(none)</option></select></label>
+          <button id="btn-clean-ml" class="ghost">Run ML checks</button>
+        </div>
+        <div id="clean-ml"></div>
+        <h2>3 · Suggested rules <span class="muted tiny">tick what to apply; choose how to handle missing values</span></h2>
+        <div id="clean-rules"></div>
+        <div class="row"><button id="btn-clean-apply">Apply selected rules</button><span class="muted" id="clean-status"></span></div>
+        <h2>4 · Result</h2>
+        <div id="clean-result"><p class="muted">Not run yet.</p></div>
+        <h3>Previous runs</h3><div id="clean-runs"></div>
+      </div>
+    </section>
+
+    <!-- ============================ SQL STUDIO -->
+    <section class="page" id="page-sql" hidden>
+      <h1>SQL Studio</h1>
+      <div class="sql-layout">
+        <div>
+          <div class="editor-head"><span class="muted tiny">SQL EDITOR · DuckDB dialect · read-only · Ctrl+Enter to run</span>
+            <select id="samples"><option value="">Sample queries…</option></select></div>
+          <textarea id="sql" spellcheck="false">SELECT pickup_hour,
+       count(*)              AS trips,
+       round(avg(fare_amount), 2) AS avg_fare
+FROM trips
+GROUP BY pickup_hour
+ORDER BY pickup_hour;</textarea>
+          <div class="row">
+            <button id="btn-run">Run</button>
+            <button id="btn-explain" class="ghost">EXPLAIN ANALYZE</button>
+            <button id="btn-chart" class="ghost">Chart result</button>
+            <span id="sql-meta" class="muted"></span>
+          </div>
+          <div id="sql-error" class="error" hidden></div>
+          <div id="sql-chart"></div>
+          <div id="sql-result"></div>
+          <pre id="sql-plan" class="plan" hidden></pre>
+        </div>
+        <div class="sql-side">
+          <h3>Schema</h3><div id="schema"></div>
+          <h3>History</h3><div id="history"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ ANALYTICS -->
+    <section class="page" id="page-analytics" hidden>
+      <h1>Analytics</h1>
+      <p class="muted">Each analysis answers a question with SQL, a statistical method and a chart. On synthetic data the result is checked against the planted ground truth.</p>
+      <div class="row" id="analysis-buttons"></div>
+      <div id="analyses"></div>
+    </section>
+
+    <!-- ============================ PERFORMANCE -->
+    <section class="page" id="page-performance" hidden>
+      <h1>Performance</h1>
+      <div class="row">
+        <label>Rows <select id="bench-rows"><option>1000000</option><option>10000000</option><option>50000000</option></select></label>
+        <button id="btn-bench-a">Run A: engines</button>
+        <button id="btn-bench-b" class="ghost">Run B: optimisation</button>
+        <button id="btn-bench-d" class="ghost">Run D: analyses</button>
+        <button id="btn-nab" class="ghost">Validate detector (NAB)</button>
+        <a class="ghost btn" id="btn-report">Report (Markdown)</a>
+      </div>
+      <p class="muted tiny">Experiment C (Text-to-SQL accuracy) calls the configured LLM (Claude or Gemini) many times; run it from the CLI: <code>python -m datascope bench-c</code> (checkpointed, resumes after quota limits).</p>
+      <div id="bench-a"></div>
+      <div id="bench-b"></div>
+      <div id="bench-c"></div>
+      <div id="bench-nab"></div>
+      <div id="bench-analyst"></div>
+    </section>
+
+    <!-- ============================ AI ANALYST -->
+    <section class="page" id="page-analyst" hidden>
+      <h1>AI Analyst</h1>
+      <p class="muted">Ask in natural language. The agent inspects the schema, runs SQL, checks results, runs statistical tests and draws charts. Every number it reports comes from a query you can see.</p>
+      <div id="chat"></div>
+      <div class="ask">
+        <textarea id="question" rows="2" placeholder="e.g. 下雨天的計程車需求是否有統計上顯著的差異？ / Which boroughs have the highest tip rate for card payments?"></textarea>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button id="btn-ask">Ask</button>
+          <label class="tiny muted" title="search_docs / search_examples: data dictionary, glossary, value catalog, solved dev questions"><input type="checkbox" id="use-rag" checked> RAG</label>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="tooltip" class="tooltip" hidden></div>
+<script src="/static/charts.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

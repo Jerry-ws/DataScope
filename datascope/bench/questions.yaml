@@ -1,0 +1,673 @@
+# Experiment C: Text-to-SQL execution-accuracy benchmark - DEV set (used for agent development).
+# m02 / m05 / t06 were reworded after P1 to state the output format; d01-d24 are hard dev questions.
+# The held-out TEST set is a separate file (questions_test.yaml), written after the agent was frozen.
+# A prediction is correct when executing it returns the same rows as the gold query
+# (gold columns must appear among the predicted columns; numbers compared with relative tolerance 1e-4).
+# order_matters: true -> row order is compared too (only when the question asks for ranking).
+# review.status: author_checked = written and checked by the author (an AI assistant) and by
+#   `python -m datascope validate-gold`; still needs independent human review -> human_verified.
+# Add your own items; ids must be unique. Target: 100 items.
+
+- id: s01
+  category: single_table
+  question: How many trips are there in total?
+  gold_sql: SELECT count(*) AS trips FROM trips
+  review:
+    status: author_checked
+    note: ""
+
+- id: s02
+  category: single_table
+  question: What is the average fare_amount of all trips?
+  gold_sql: SELECT avg(fare_amount) AS avg_fare FROM trips
+  review:
+    status: author_checked
+    note: ""
+
+- id: s03
+  category: single_table
+  question: How many trips were paid by cash?
+  gold_sql: SELECT count(*) FROM trips WHERE payment_type = 2
+  review:
+    status: author_checked
+    note: ""
+
+- id: s04
+  category: single_table
+  question: For each payment type, how many trips and what is the average total amount?
+  gold_sql: SELECT payment_type, count(*) AS trips, avg(total_amount) AS avg_total FROM trips GROUP BY payment_type
+  review:
+    status: author_checked
+    note: ""
+
+- id: s05
+  category: single_table
+  question: What is the maximum trip distance recorded?
+  gold_sql: SELECT max(trip_distance) FROM trips
+  review:
+    status: author_checked
+    note: ""
+
+- id: s06
+  category: single_table
+  question: How many trips had more than 4 passengers?
+  gold_sql: SELECT count(*) FROM trips WHERE passenger_count > 4
+  review:
+    status: author_checked
+    note: ""
+
+- id: s07
+  category: single_table
+  question: What is the overall tip rate for credit card trips?
+  gold_sql: SELECT sum(tip_amount) / sum(fare_amount) AS tip_rate FROM trips WHERE payment_type = 1
+  review:
+    status: author_checked
+    note: ""
+
+- id: s08
+  category: single_table
+  question: Which pickup hour of the day has the most trips? Return the hour and its trip count.
+  gold_sql: SELECT pickup_hour, count(*) AS trips FROM trips GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+  review:
+    status: author_checked
+    note: "Ties possible in principle; validate_gold checks the LIMIT boundary on every variant."
+
+- id: s09
+  category: single_table
+  question: How many trips had their passenger count imputed?
+  gold_sql: SELECT count(*) FROM trips WHERE passenger_imputed
+  review:
+    status: author_checked
+    note: ""
+
+- id: s10
+  category: single_table
+  question: What is the median trip duration in minutes?
+  gold_sql: SELECT median(duration_min) FROM trips
+  review:
+    status: author_checked
+    note: ""
+
+- id: j01
+  category: multi_join
+  question: How many trips started in each borough?
+  gold_sql: SELECT z.borough, count(*) AS trips FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id GROUP BY 1
+  review:
+    status: author_checked
+    note: ""
+
+- id: j02
+  category: multi_join
+  question: What is the total revenue of trips picked up at JFK Airport?
+  gold_sql: SELECT sum(t.total_amount) FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id WHERE z.zone = 'JFK Airport'
+  review:
+    status: author_checked
+    note: ""
+
+- id: j03
+  category: multi_join
+  question: List the 5 pickup zones with the most trips, with zone name and trip count, most trips first.
+  order_matters: true
+  gold_sql: |
+    SELECT z.zone, count(*) AS trips FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id
+    GROUP BY z.zone ORDER BY trips DESC LIMIT 5
+  review:
+    status: author_checked
+    note: ""
+
+- id: j04
+  category: multi_join
+  question: How many trips start and end in different boroughs?
+  gold_sql: |
+    SELECT count(*) FROM trips t JOIN zones p ON p.zone_id = t.pu_zone_id JOIN zones d ON d.zone_id = t.do_zone_id
+    WHERE p.borough <> d.borough
+  review:
+    status: author_checked
+    note: ""
+
+- id: j05
+  category: multi_join
+  question: For trips from Manhattan to Queens, what is the average trip distance?
+  gold_sql: |
+    SELECT avg(t.trip_distance) FROM trips t JOIN zones p ON p.zone_id = t.pu_zone_id JOIN zones d ON d.zone_id = t.do_zone_id
+    WHERE p.borough = 'Manhattan' AND d.borough = 'Queens'
+  review:
+    status: author_checked
+    note: ""
+
+- id: j06
+  category: multi_join
+  question: What is the average fare per borough of pickup, only for boroughs with at least 1000 trips?
+  gold_sql: |
+    SELECT z.borough, avg(t.fare_amount) AS avg_fare FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id
+    GROUP BY z.borough HAVING count(*) >= 1000
+  review:
+    status: author_checked
+    note: ""
+
+- id: j07
+  category: multi_join
+  question: How many trips started during rainy hours?
+  gold_sql: |
+    SELECT count(*) FROM trips t JOIN weather_hourly w ON w.ts = date_trunc('hour', t.pickup_at) WHERE w.is_rain
+  review:
+    status: author_checked
+    note: ""
+
+- id: j08
+  category: multi_join
+  question: Compare the average trip duration in rainy versus dry hours.
+  gold_sql: |
+    SELECT w.is_rain, avg(t.duration_min) AS avg_duration FROM trips t
+    JOIN weather_hourly w ON w.ts = date_trunc('hour', t.pickup_at) GROUP BY w.is_rain
+  review:
+    status: author_checked
+    note: ""
+
+- id: j09
+  category: multi_join
+  question: Which dropoff borough receives the most trips that start at airports (any service_zone 'Airports')? Return borough and count.
+  gold_sql: |
+    SELECT d.borough, count(*) AS trips FROM trips t JOIN zones p ON p.zone_id = t.pu_zone_id JOIN zones d ON d.zone_id = t.do_zone_id
+    WHERE p.service_zone = 'Airports' GROUP BY d.borough ORDER BY trips DESC LIMIT 1
+  review:
+    status: author_checked
+    note: "Ties possible in principle; validate_gold checks the LIMIT boundary."
+
+- id: j10
+  category: multi_join
+  question: What share of all revenue comes from trips picked up in Manhattan? Return a ratio between 0 and 1.
+  gold_sql: |
+    SELECT sum(CASE WHEN z.borough = 'Manhattan' THEN t.total_amount ELSE 0 END) / sum(t.total_amount)
+    FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id
+  review:
+    status: author_checked
+    note: ""
+
+- id: t01
+  category: time_conditions
+  question: How many trips were there in February 2024?
+  gold_sql: SELECT count(*) FROM trips WHERE pickup_at >= '2024-02-01' AND pickup_at < '2024-03-01'
+  review:
+    status: author_checked
+    note: ""
+
+- id: t02
+  category: time_conditions
+  question: How many trips happened on weekends (Saturday and Sunday)?
+  gold_sql: SELECT count(*) FROM trips WHERE pickup_dow IN (6, 7)
+  review:
+    status: author_checked
+    note: ""
+
+- id: t03
+  category: time_conditions
+  question: How many trips per day of week? Use ISO day numbers (1 = Monday).
+  gold_sql: SELECT pickup_dow, count(*) AS trips FROM trips GROUP BY 1
+  review:
+    status: author_checked
+    note: ""
+
+- id: t04
+  category: time_conditions
+  question: What was the busiest calendar date by number of trips? Return the date and count.
+  gold_sql: SELECT pickup_date, count(*) AS trips FROM trips GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+  review:
+    status: author_checked
+    note: "Ties possible in principle; validate_gold checks the LIMIT boundary."
+
+- id: t05
+  category: time_conditions
+  question: How many trips started between 7am and 10am (pickup hours 7, 8 and 9) on weekdays?
+  gold_sql: SELECT count(*) FROM trips WHERE pickup_hour BETWEEN 7 AND 9 AND pickup_dow BETWEEN 1 AND 5
+  review:
+    status: author_checked
+    note: ""
+
+- id: t06
+  category: time_conditions
+  question: "What is the average speed in mph during the evening rush (pickup hours 16 to 19 inclusive) compared with all other hours? Return two rows with columns evening_rush (true/false) and avg_speed."
+  gold_sql: |
+    SELECT pickup_hour BETWEEN 16 AND 19 AS evening_rush, avg(avg_speed_mph) AS avg_speed FROM trips GROUP BY 1
+  review:
+    status: author_checked
+    note: ""
+
+- id: t07
+  category: time_conditions
+  question: What is the total revenue per month? Return year, month and revenue.
+  gold_sql: SELECT year, month, sum(total_amount) AS revenue FROM trips GROUP BY 1, 2
+  review:
+    status: author_checked
+    note: ""
+
+- id: t08
+  category: time_conditions
+  question: How many trips lasted over midnight, i.e. the dropoff date is later than the pickup date?
+  gold_sql: SELECT count(*) FROM trips WHERE CAST(dropoff_at AS DATE) > CAST(pickup_at AS DATE)
+  review:
+    status: author_checked
+    note: ""
+
+- id: t09
+  category: time_conditions
+  question: How many trips were there in the first 7 days of January 2024?
+  gold_sql: SELECT count(*) FROM trips WHERE pickup_at >= '2024-01-01' AND pickup_at < '2024-01-08'
+  review:
+    status: author_checked
+    note: ""
+
+- id: t10
+  category: time_conditions
+  question: For each week (starting Monday), how many trips? Return week start date and count.
+  gold_sql: SELECT date_trunc('week', pickup_at)::DATE AS week_start, count(*) AS trips FROM trips GROUP BY 1
+  review:
+    status: author_checked
+    note: "Week starts Monday per DuckDB date_trunc('week'); stated in the question."
+
+- id: w01
+  category: window_function
+  question: For each borough, which pickup zone has the most trips? Return borough, zone and trips.
+  gold_sql: |
+    SELECT borough, zone, trips FROM (
+      SELECT z.borough, z.zone, count(*) AS trips,
+             row_number() OVER (PARTITION BY z.borough ORDER BY count(*) DESC, z.zone) AS rn
+      FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id GROUP BY z.borough, z.zone)
+    WHERE rn = 1
+  review:
+    status: author_checked
+    note: "Tie-break on zone name makes the answer deterministic; question does not mention ties."
+
+- id: w02
+  category: window_function
+  question: For each day, what is the trip count and the 7-day rolling average of daily trips (current day and 6 previous days)?
+  gold_sql: |
+    SELECT pickup_date, count(*) AS trips,
+           avg(count(*)) OVER (ORDER BY pickup_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS rolling_7d
+    FROM trips GROUP BY pickup_date
+  review:
+    status: author_checked
+    note: "First 6 days average over fewer than 7 days (standard ROWS frame); question wording allows it."
+
+- id: w03
+  category: window_function
+  question: For each pickup hour, what share of the day's total trips does it represent? Return hour and share (0-1).
+  gold_sql: |
+    SELECT pickup_hour, count(*) / sum(count(*)) OVER () AS share FROM trips GROUP BY pickup_hour
+  review:
+    status: author_checked
+    note: ""
+
+- id: w04
+  category: window_function
+  question: What is the day-over-day change in the number of trips for each date? Return date, trips and change vs previous day.
+  gold_sql: |
+    SELECT pickup_date, count(*) AS trips, count(*) - lag(count(*)) OVER (ORDER BY pickup_date) AS change
+    FROM trips GROUP BY pickup_date
+  review:
+    status: author_checked
+    note: ""
+
+- id: w05
+  category: window_function
+  question: List the top 3 pickup zones by revenue within each borough, with borough, zone, revenue and rank.
+  gold_sql: |
+    SELECT * FROM (
+      SELECT z.borough, z.zone, sum(t.total_amount) AS revenue,
+             rank() OVER (PARTITION BY z.borough ORDER BY sum(t.total_amount) DESC) AS rnk
+      FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id GROUP BY z.borough, z.zone)
+    WHERE rnk <= 3
+  review:
+    status: author_checked
+    note: ""
+
+- id: w06
+  category: window_function
+  question: What is the cumulative revenue by date? Return date, daily revenue and running total.
+  gold_sql: |
+    SELECT pickup_date, sum(total_amount) AS revenue,
+           sum(sum(total_amount)) OVER (ORDER BY pickup_date) AS cumulative_revenue
+    FROM trips GROUP BY pickup_date
+  review:
+    status: author_checked
+    note: ""
+
+- id: w07
+  category: window_function
+  question: For each borough, what is the 90th percentile of fare amount for pickups there?
+  gold_sql: |
+    SELECT z.borough, quantile_cont(t.fare_amount, 0.9) AS p90_fare FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id
+    GROUP BY z.borough
+  review:
+    status: author_checked
+    note: ""
+
+- id: w08
+  category: window_function
+  question: Which hour of the day has the highest average number of trips per date, and what is that average?
+  gold_sql: |
+    SELECT pickup_hour, avg(n) AS avg_trips FROM (SELECT pickup_date, pickup_hour, count(*) AS n FROM trips GROUP BY 1, 2)
+    GROUP BY pickup_hour ORDER BY avg_trips DESC LIMIT 1
+  review:
+    status: author_checked
+    note: ""
+
+- id: m01
+  category: multi_step_stats
+  question: What is the Pearson correlation between trip distance and fare amount?
+  gold_sql: SELECT corr(trip_distance, fare_amount) FROM trips
+  review:
+    status: author_checked
+    note: ""
+
+- id: m02
+  category: multi_step_stats
+  question: "On average, how many trips per hour happen in rainy hours versus dry hours? Count trips per clock hour first, then average per group. Return two rows with columns is_rain (true/false) and avg_trips_per_hour."
+  gold_sql: |
+    SELECT is_rain, avg(n) AS avg_trips_per_hour FROM (
+      SELECT w.ts, w.is_rain, count(*) AS n FROM trips t JOIN weather_hourly w ON w.ts = date_trunc('hour', t.pickup_at)
+      GROUP BY w.ts, w.is_rain)
+    GROUP BY is_rain
+  review:
+    status: author_checked
+    note: ""
+
+- id: m03
+  category: multi_step_stats
+  question: What fraction of pickup zones (that have at least one pickup) account for 80% of all trips? Sort zones by trips descending and find how many are needed, divided by the number of zones.
+  gold_sql: |
+    WITH z AS (SELECT pu_zone_id, count(*) AS n FROM trips GROUP BY 1),
+    c AS (SELECT n, sum(n) OVER (ORDER BY n DESC, pu_zone_id ROWS UNBOUNDED PRECEDING) / sum(n) OVER () AS cum FROM z)
+    SELECT (count(*) FILTER (WHERE cum < 0.8) + 1) / count(*) AS zone_fraction FROM c
+  review:
+    status: author_checked
+    note: "Counting convention (zones strictly below 80% + 1) is spelled out in the question."
+
+- id: m04
+  category: multi_step_stats
+  question: What is the standard deviation (sample) of daily trip counts?
+  gold_sql: SELECT stddev_samp(n) FROM (SELECT pickup_date, count(*) AS n FROM trips GROUP BY 1)
+  review:
+    status: author_checked
+    note: ""
+
+- id: m05
+  category: multi_step_stats
+  question: "For credit card trips, what is the tip rate (sum of tips / sum of fares) for airport pickups (service_zone 'Airports') versus non-airport pickups? Return two rows with columns airport (true/false) and tip_rate."
+  gold_sql: |
+    SELECT z.service_zone = 'Airports' AS airport, sum(t.tip_amount) / sum(t.fare_amount) AS tip_rate
+    FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id WHERE t.payment_type = 1 GROUP BY 1
+  review:
+    status: author_checked
+    note: ""
+
+- id: m06
+  category: multi_step_stats
+  question: How many daily trip counts are more than 2 standard deviations away from the mean daily count?
+  gold_sql: |
+    WITH d AS (SELECT pickup_date, count(*) AS n FROM trips GROUP BY 1)
+    SELECT count(*) FROM d, (SELECT avg(n) AS m, stddev_samp(n) AS s FROM d) st WHERE abs(n - m) > 2 * s
+  review:
+    status: author_checked
+    note: ""
+
+- id: m07
+  category: multi_step_stats
+  question: What is the correlation between hourly precipitation and the number of trips in that hour?
+  gold_sql: |
+    SELECT corr(w.precipitation_mm, h.n) FROM weather_hourly w
+    JOIN (SELECT date_trunc('hour', pickup_at) AS ts, count(*) AS n FROM trips GROUP BY 1) h USING (ts)
+  review:
+    status: author_checked
+    note: ""
+
+- id: m08
+  category: multi_step_stats
+  question: What is the coefficient of variation (sample stddev / mean) of hourly trip counts, computed over all clock hours with trips?
+  gold_sql: |
+    SELECT stddev_samp(n) / avg(n) FROM (SELECT date_trunc('hour', pickup_at) AS h, count(*) AS n FROM trips GROUP BY 1)
+  review:
+    status: author_checked
+    note: ""
+
+# ---------------------------------------------------------------- hard DEV questions (written for agent development;
+# the held-out TEST set lives in a separate sealed file)
+- id: d01
+  category: relative_time
+  question: "How many trips started during the last 7 calendar days in the data (the latest pickup date and the 6 days before it)?"
+  gold_sql: |
+    SELECT count(*) FROM trips WHERE pickup_date > (SELECT max(pickup_date) FROM trips) - INTERVAL 7 DAY
+  review:
+    status: author_checked
+    note: "Relative window so every test-suite variant has rows."
+
+- id: d02
+  category: relative_time
+  question: "In the most recent calendar month present in the data, what was the average total_amount per trip? Return one number."
+  gold_sql: |
+    SELECT avg(total_amount) FROM trips
+    WHERE date_trunc('month', pickup_at) = (SELECT date_trunc('month', max(pickup_at)) FROM trips)
+  review:
+    status: author_checked
+    note: ""
+
+- id: d03
+  category: relative_time
+  question: "Which ISO week (Monday start) had the most trips? Return the week start date and the trip count."
+  gold_sql: |
+    SELECT date_trunc('week', pickup_at)::DATE AS week_start, count(*) AS trips FROM trips GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+  review:
+    status: author_checked
+    note: ""
+
+- id: d04
+  category: relative_time
+  question: "Compare the number of trips on the first day in the data with the number on the last day in the data. Return two columns: first_day_trips, last_day_trips."
+  gold_sql: |
+    SELECT count(*) FILTER (WHERE pickup_date = (SELECT min(pickup_date) FROM trips)) AS first_day_trips,
+           count(*) FILTER (WHERE pickup_date = (SELECT max(pickup_date) FROM trips)) AS last_day_trips
+    FROM trips
+  review:
+    status: author_checked
+    note: "Output columns specified."
+
+- id: d05
+  category: value_lookup
+  question: "How many trips were picked up in the Times Square / Theatre District zone?"
+  gold_sql: |
+    SELECT count(*) FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id WHERE z.zone = 'Times Sq/Theatre District'
+  review:
+    status: author_checked
+    note: "Requires looking up the exact zone name spelling."
+
+- id: d06
+  category: value_lookup
+  question: "What is the average trip distance for trips from Penn Station to LaGuardia Airport?"
+  gold_sql: |
+    SELECT avg(t.trip_distance) FROM trips t JOIN zones p ON p.zone_id = t.pu_zone_id JOIN zones d ON d.zone_id = t.do_zone_id
+    WHERE p.zone = 'Penn Station/Madison Sq West' AND d.zone = 'LaGuardia Airport'
+  review:
+    status: author_checked
+    note: ""
+
+- id: d07
+  category: value_lookup
+  question: "How many trips went from any Upper East Side zone (north or south) to any Midtown zone?"
+  gold_sql: |
+    SELECT count(*) FROM trips t JOIN zones p ON p.zone_id = t.pu_zone_id JOIN zones d ON d.zone_id = t.do_zone_id
+    WHERE p.zone LIKE 'Upper East Side%' AND d.zone LIKE 'Midtown%'
+  review:
+    status: author_checked
+    note: ""
+
+- id: d08
+  category: value_lookup
+  question: "What share of trips paid by dispute (payment type 'dispute') started in Manhattan? Return a ratio between 0 and 1."
+  gold_sql: |
+    SELECT avg(CASE WHEN z.borough = 'Manhattan' THEN 1.0 ELSE 0 END) FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id
+    WHERE t.payment_type = 4
+  review:
+    status: author_checked
+    note: "Payment code must be looked up in the data dictionary."
+
+- id: d09
+  category: distractor
+  question: "What is the average metered fare (not the total charged) for trips that END at JFK Airport?"
+  gold_sql: |
+    SELECT avg(t.fare_amount) FROM trips t JOIN zones d ON d.zone_id = t.do_zone_id WHERE d.zone = 'JFK Airport'
+  review:
+    status: author_checked
+    note: "Distractors: total_amount vs fare_amount, pickup vs dropoff zone."
+
+- id: d10
+  category: distractor
+  question: "How many trips ENDED (dropoff time) on the latest dropoff date in the data?"
+  gold_sql: |
+    SELECT count(*) FROM trips WHERE CAST(dropoff_at AS DATE) = (SELECT max(CAST(dropoff_at AS DATE)) FROM trips)
+  review:
+    status: author_checked
+    note: "Distractor: pickup_date."
+
+- id: d11
+  category: distractor
+  question: "What is the total amount of tolls paid on trips that started in Queens?"
+  gold_sql: |
+    SELECT sum(t.tolls_amount) FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id WHERE z.borough = 'Queens'
+  review:
+    status: author_checked
+    note: "Distractor: tip_amount / total_amount."
+
+- id: d12
+  category: distractor
+  question: "Among trips with an imputed passenger count, what is the average number of passengers recorded? Return one number."
+  gold_sql: |
+    SELECT avg(passenger_count) FROM trips WHERE passenger_imputed
+  review:
+    status: author_checked
+    note: "Answer is 1 by construction - tests reading the data dictionary."
+
+- id: d13
+  category: multi_step_cte
+  question: "What is the median, across days, of the daily revenue (sum of total_amount per pickup date)? Return one number."
+  gold_sql: |
+    SELECT median(rev) FROM (SELECT pickup_date, sum(total_amount) AS rev FROM trips GROUP BY 1)
+  review:
+    status: author_checked
+    note: ""
+
+- id: d14
+  category: multi_step_cte
+  question: "What share of total revenue comes from the 10 pickup zones with the highest revenue? Return a ratio between 0 and 1."
+  gold_sql: |
+    WITH z AS (SELECT pu_zone_id, sum(total_amount) AS rev FROM trips GROUP BY 1)
+    SELECT (SELECT sum(rev) FROM (SELECT rev FROM z ORDER BY rev DESC LIMIT 10)) / sum(rev) FROM z
+  review:
+    status: author_checked
+    note: ""
+
+- id: d15
+  category: multi_step_cte
+  question: "For each borough of pickup, what is the average number of trips per day? Return borough and avg_trips_per_day (days counted per borough)."
+  gold_sql: |
+    SELECT borough, avg(n) AS avg_trips_per_day FROM (
+      SELECT z.borough, t.pickup_date, count(*) AS n FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id GROUP BY 1, 2)
+    GROUP BY borough
+  review:
+    status: author_checked
+    note: ""
+
+- id: d16
+  category: multi_step_cte
+  question: "On how many days did credit-card trips make up more than 80% of all trips that day?"
+  gold_sql: |
+    SELECT count(*) FROM (SELECT pickup_date, avg(CASE WHEN payment_type = 1 THEN 1.0 ELSE 0 END) AS s FROM trips GROUP BY 1)
+    WHERE s > 0.8
+  review:
+    status: author_checked
+    note: ""
+
+- id: d17
+  category: window_cte
+  question: "For each pickup borough, which pickup hour has the most trips? Return borough, pickup_hour and trips (one row per borough; break ties by the earlier hour)."
+  gold_sql: |
+    SELECT borough, pickup_hour, trips FROM (
+      SELECT z.borough, t.pickup_hour, count(*) AS trips,
+             row_number() OVER (PARTITION BY z.borough ORDER BY count(*) DESC, t.pickup_hour) AS rn
+      FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id GROUP BY 1, 2)
+    WHERE rn = 1
+  review:
+    status: author_checked
+    note: "Tie-break specified."
+
+- id: d18
+  category: window_cte
+  question: "What is the largest increase in trips from one day to the next? Return the date on which it happened and the increase."
+  gold_sql: |
+    SELECT pickup_date, change FROM (
+      SELECT pickup_date, count(*) - lag(count(*)) OVER (ORDER BY pickup_date) AS change FROM trips GROUP BY 1)
+    ORDER BY change DESC NULLS LAST LIMIT 1
+  review:
+    status: author_checked
+    note: "Lag over consecutive dates present in the data (the lake has a gap between seasons)."
+
+- id: d19
+  category: window_cte
+  question: "For each month (year and month), what is the pickup zone with the highest revenue? Return year, month, zone name and revenue."
+  gold_sql: |
+    SELECT year, month, zone, revenue FROM (
+      SELECT t.year, t.month, z.zone, sum(t.total_amount) AS revenue,
+             row_number() OVER (PARTITION BY t.year, t.month ORDER BY sum(t.total_amount) DESC, z.zone) AS rn
+      FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id GROUP BY 1, 2, 3)
+    WHERE rn = 1
+  review:
+    status: author_checked
+    note: ""
+
+- id: d20
+  category: window_cte
+  question: "What is the 95th percentile of hourly trip counts (trips per clock hour, over hours with at least one trip)?"
+  gold_sql: |
+    SELECT quantile_cont(n, 0.95) FROM (SELECT date_trunc('hour', pickup_at) AS h, count(*) AS n FROM trips GROUP BY 1)
+  review:
+    status: author_checked
+    note: ""
+
+- id: d21
+  category: weather_join
+  question: "What is the average trip duration in minutes during hours with heavy rain (at least 2.5 mm of precipitation)?"
+  gold_sql: |
+    SELECT avg(t.duration_min) FROM trips t JOIN weather_hourly w ON w.ts = date_trunc('hour', t.pickup_at)
+    WHERE w.precipitation_mm >= 2.5
+  review:
+    status: author_checked
+    note: ""
+
+- id: d22
+  category: weather_join
+  question: "How many trips started when the temperature was below 0 degrees Celsius?"
+  gold_sql: |
+    SELECT count(*) FROM trips t JOIN weather_hourly w ON w.ts = date_trunc('hour', t.pickup_at) WHERE w.temperature_c < 0
+  review:
+    status: author_checked
+    note: ""
+
+- id: d23
+  category: weather_join
+  question: "Which pickup borough has the highest share of its trips taking place in rainy hours? Return the borough and that share (0-1)."
+  gold_sql: |
+    SELECT z.borough, avg(CASE WHEN w.is_rain THEN 1.0 ELSE 0 END) AS rain_share
+    FROM trips t JOIN zones z ON z.zone_id = t.pu_zone_id JOIN weather_hourly w ON w.ts = date_trunc('hour', t.pickup_at)
+    GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+  review:
+    status: author_checked
+    note: ""
+
+- id: d24
+  category: weather_join
+  question: "What is the correlation between hourly temperature and the average trip distance in that hour? Return one number."
+  gold_sql: |
+    SELECT corr(w.temperature_c, h.avg_dist) FROM weather_hourly w
+    JOIN (SELECT date_trunc('hour', pickup_at) AS ts, avg(trip_distance) AS avg_dist FROM trips GROUP BY 1) h USING (ts)
+  review:
+    status: author_checked
+    note: ""

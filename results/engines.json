@@ -1,0 +1,1344 @@
+{
+  "experiment": "A_engine_performance",
+  "created_at": "2026-11-30T02:14:36",
+  "machine": {
+    "cpu_count": 16,
+    "ram_gb": 15.6,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.13.11",
+    "versions": {
+      "duckdb": "2.0.1",
+      "pandas": "3.1.1",
+      "polars": "2.2.0",
+      "pyarrow": "26.0.1"
+    }
+  },
+  "threads": 16,
+  "repeats": 5,
+  "queries": {
+    "Q1_hourly_demand": "Group by pickup hour: trips, average fare",
+    "Q2_filter_topn": "Filter distance > 2 and card payments, tip rate by zone, top 20",
+    "Q3_join_agg": "Join zones, revenue and trips by borough x hour",
+    "Q4_window_rank": "Revenue per zone, rank within borough (window), top 3 each"
+  },
+  "datasets": {
+    "1000000": {
+      "rows": 1000000,
+      "source": "real",
+      "replicated": false,
+      "distinct_rows": 1000000,
+      "lake_months": 6
+    },
+    "10000000": {
+      "rows": 10000000,
+      "source": "real",
+      "replicated": false,
+      "distinct_rows": 10000000,
+      "lake_months": 6
+    },
+    "40000000": {
+      "rows": 40000000,
+      "source": "real",
+      "replicated": false,
+      "distinct_rows": 40000000,
+      "lake_months": 12
+    }
+  },
+  "postgres": {
+    "1000000": {
+      "load_s": 2.04,
+      "settings": {
+        "max_parallel_workers_per_gather": "8",
+        "server_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+        "shared_buffers": "262144",
+        "work_mem": "262144"
+      }
+    },
+    "10000000": {
+      "load_s": 18.88,
+      "settings": {
+        "max_parallel_workers_per_gather": "8",
+        "server_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+        "shared_buffers": "262144",
+        "work_mem": "262144"
+      }
+    },
+    "40000000": {
+      "load_s": 110.01,
+      "settings": {
+        "max_parallel_workers_per_gather": "8",
+        "server_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+        "shared_buffers": "262144",
+        "work_mem": "262144"
+      }
+    }
+  },
+  "results": [
+    {
+      "engine": "pandas",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 0.1296,
+      "cold_query_s": 0.031,
+      "warm_median_s": 0.0174,
+      "warm_iqr_s": [
+        0.0173,
+        0.0177
+      ],
+      "warm_runs_s": [
+        0.0173,
+        0.0172,
+        0.019,
+        0.0177,
+        0.0174
+      ],
+      "end_to_end_s": 0.1606,
+      "peak_rss_mb": 125.5,
+      "peak_wset_mb": 128.1,
+      "result_rows": 24,
+      "result_hash": "e29cbbd70404",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 0.0675,
+      "cold_query_s": 0.0262,
+      "warm_median_s": 0.0022,
+      "warm_iqr_s": [
+        0.002,
+        0.0023
+      ],
+      "warm_runs_s": [
+        0.0027,
+        0.0022,
+        0.002,
+        0.0023,
+        0.0018
+      ],
+      "end_to_end_s": 0.0937,
+      "peak_rss_mb": 78.4,
+      "peak_wset_mb": 78.4,
+      "result_rows": 24,
+      "result_hash": "5557c633ec9d",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 0.046,
+      "cold_query_s": 0.012,
+      "warm_median_s": 0.0015,
+      "warm_iqr_s": [
+        0.0014,
+        0.0016
+      ],
+      "warm_runs_s": [
+        0.0019,
+        0.0016,
+        0.0014,
+        0.0015,
+        0.0014
+      ],
+      "end_to_end_s": 0.058,
+      "peak_rss_mb": 73.0,
+      "peak_wset_mb": 82.2,
+      "result_rows": 24,
+      "result_hash": "7dbe64a76177",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 2.04,
+      "cold_query_s": 0.0748,
+      "warm_median_s": 0.0352,
+      "warm_iqr_s": [
+        0.0351,
+        0.0352
+      ],
+      "warm_runs_s": [
+        0.0352,
+        0.036,
+        0.0352,
+        0.0331,
+        0.0351
+      ],
+      "end_to_end_s": 130.3066,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 14.1,
+      "result_rows": 24,
+      "result_hash": "a6bcf267d41e",
+      "rows": 1000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 0.1448,
+      "cold_query_s": 0.0583,
+      "warm_median_s": 0.0272,
+      "warm_iqr_s": [
+        0.0271,
+        0.0287
+      ],
+      "warm_runs_s": [
+        0.0296,
+        0.0287,
+        0.0272,
+        0.0271,
+        0.023
+      ],
+      "end_to_end_s": 0.2031,
+      "peak_rss_mb": 130.9,
+      "peak_wset_mb": 133.5,
+      "result_rows": 20,
+      "result_hash": "b9167bf60f4d",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 0.0753,
+      "cold_query_s": 0.0511,
+      "warm_median_s": 0.0046,
+      "warm_iqr_s": [
+        0.0043,
+        0.0046
+      ],
+      "warm_runs_s": [
+        0.0046,
+        0.0042,
+        0.0047,
+        0.0046,
+        0.0043
+      ],
+      "end_to_end_s": 0.1264,
+      "peak_rss_mb": 97.9,
+      "peak_wset_mb": 98.0,
+      "result_rows": 20,
+      "result_hash": "b9c65050d52e",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 0.047,
+      "cold_query_s": 0.0169,
+      "warm_median_s": 0.0031,
+      "warm_iqr_s": [
+        0.0029,
+        0.0032
+      ],
+      "warm_runs_s": [
+        0.0033,
+        0.0032,
+        0.0029,
+        0.0031,
+        0.0029
+      ],
+      "end_to_end_s": 0.0639,
+      "peak_rss_mb": 77.3,
+      "peak_wset_mb": 80.8,
+      "result_rows": 20,
+      "result_hash": "29c8a6e31c0d",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 2.04,
+      "cold_query_s": 0.0482,
+      "warm_median_s": 0.0241,
+      "warm_iqr_s": [
+        0.0238,
+        0.0248
+      ],
+      "warm_runs_s": [
+        0.0241,
+        0.0237,
+        0.0248,
+        0.0238,
+        0.0269
+      ],
+      "end_to_end_s": 130.2863,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 13.8,
+      "result_rows": 20,
+      "result_hash": "76e095c7a58d",
+      "rows": 1000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 0.1393,
+      "cold_query_s": 0.1171,
+      "warm_median_s": 0.0748,
+      "warm_iqr_s": [
+        0.0746,
+        0.0761
+      ],
+      "warm_runs_s": [
+        0.0768,
+        0.0748,
+        0.0746,
+        0.0761,
+        0.0736
+      ],
+      "end_to_end_s": 0.2564,
+      "peak_rss_mb": 180.8,
+      "peak_wset_mb": 181.1,
+      "result_rows": 175,
+      "result_hash": "e77fe0930021",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 0.0684,
+      "cold_query_s": 0.047,
+      "warm_median_s": 0.0077,
+      "warm_iqr_s": [
+        0.0071,
+        0.0078
+      ],
+      "warm_runs_s": [
+        0.0082,
+        0.0077,
+        0.0078,
+        0.0071,
+        0.0067
+      ],
+      "end_to_end_s": 0.1154,
+      "peak_rss_mb": 184.7,
+      "peak_wset_mb": 184.7,
+      "result_rows": 175,
+      "result_hash": "4b0d51f4690a",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 0.0443,
+      "cold_query_s": 0.0238,
+      "warm_median_s": 0.0076,
+      "warm_iqr_s": [
+        0.0072,
+        0.0078
+      ],
+      "warm_runs_s": [
+        0.0085,
+        0.0076,
+        0.0072,
+        0.0072,
+        0.0078
+      ],
+      "end_to_end_s": 0.0681,
+      "peak_rss_mb": 82.7,
+      "peak_wset_mb": 85.2,
+      "result_rows": 175,
+      "result_hash": "5a5f74e0e921",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 2.04,
+      "cold_query_s": 0.0578,
+      "warm_median_s": 0.0543,
+      "warm_iqr_s": [
+        0.0512,
+        0.0564
+      ],
+      "warm_runs_s": [
+        0.0543,
+        0.0564,
+        0.0512,
+        0.0501,
+        0.0608
+      ],
+      "end_to_end_s": 130.2859,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 14.1,
+      "result_rows": 175,
+      "result_hash": "3d8d6fedc2b9",
+      "rows": 1000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 0.0483,
+      "cold_query_s": 0.0207,
+      "warm_median_s": 0.0129,
+      "warm_iqr_s": [
+        0.0121,
+        0.013
+      ],
+      "warm_runs_s": [
+        0.013,
+        0.0121,
+        0.0139,
+        0.0129,
+        0.012
+      ],
+      "end_to_end_s": 0.0691,
+      "peak_rss_mb": 121.7,
+      "peak_wset_mb": 128.9,
+      "result_rows": 18,
+      "result_hash": "eb02b7cf76da",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 0.0113,
+      "cold_query_s": 0.0438,
+      "warm_median_s": 0.0036,
+      "warm_iqr_s": [
+        0.0032,
+        0.0037
+      ],
+      "warm_runs_s": [
+        0.0036,
+        0.0037,
+        0.0032,
+        0.0037,
+        0.0032
+      ],
+      "end_to_end_s": 0.0551,
+      "peak_rss_mb": 92.3,
+      "peak_wset_mb": 92.3,
+      "result_rows": 18,
+      "result_hash": "2b035917bbe8",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 0.0454,
+      "cold_query_s": 0.0179,
+      "warm_median_s": 0.0039,
+      "warm_iqr_s": [
+        0.0038,
+        0.0039
+      ],
+      "warm_runs_s": [
+        0.0045,
+        0.0039,
+        0.0039,
+        0.0034,
+        0.0038
+      ],
+      "end_to_end_s": 0.0633,
+      "peak_rss_mb": 74.8,
+      "peak_wset_mb": 78.7,
+      "result_rows": 18,
+      "result_hash": "5caa9c8def41",
+      "rows": 1000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 2.04,
+      "cold_query_s": 0.0614,
+      "warm_median_s": 0.0358,
+      "warm_iqr_s": [
+        0.0351,
+        0.0373
+      ],
+      "warm_runs_s": [
+        0.0358,
+        0.0396,
+        0.0351,
+        0.0373,
+        0.0341
+      ],
+      "end_to_end_s": 130.2676,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 14.3,
+      "result_rows": 18,
+      "result_hash": "8e13b720ac58",
+      "rows": 1000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 0.3889,
+      "cold_query_s": 0.2183,
+      "warm_median_s": 0.1494,
+      "warm_iqr_s": [
+        0.1494,
+        0.1546
+      ],
+      "warm_runs_s": [
+        0.1619,
+        0.1494,
+        0.1546,
+        0.1494,
+        0.1447
+      ],
+      "end_to_end_s": 0.6072,
+      "peak_rss_mb": 988.1,
+      "peak_wset_mb": 992.1,
+      "result_rows": 24,
+      "result_hash": "3cecfc6a5548",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 0.1746,
+      "cold_query_s": 0.0372,
+      "warm_median_s": 0.0096,
+      "warm_iqr_s": [
+        0.0096,
+        0.0104
+      ],
+      "warm_runs_s": [
+        0.0096,
+        0.0089,
+        0.0096,
+        0.0104,
+        0.011
+      ],
+      "end_to_end_s": 0.2118,
+      "peak_rss_mb": 488.6,
+      "peak_wset_mb": 488.6,
+      "result_rows": 24,
+      "result_hash": "e80b2c8ec695",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 0.1432,
+      "cold_query_s": 0.0241,
+      "warm_median_s": 0.0053,
+      "warm_iqr_s": [
+        0.0051,
+        0.0053
+      ],
+      "warm_runs_s": [
+        0.0058,
+        0.005,
+        0.0051,
+        0.0053,
+        0.0053
+      ],
+      "end_to_end_s": 0.1673,
+      "peak_rss_mb": 509.1,
+      "peak_wset_mb": 509.8,
+      "result_rows": 24,
+      "result_hash": "caaaf74d0f52",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 18.88,
+      "cold_query_s": 0.367,
+      "warm_median_s": 0.2382,
+      "warm_iqr_s": [
+        0.2338,
+        0.2605
+      ],
+      "warm_runs_s": [
+        0.2605,
+        0.2703,
+        0.2382,
+        0.2326,
+        0.2338
+      ],
+      "end_to_end_s": 130.6076,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 14.0,
+      "result_rows": 24,
+      "result_hash": "47c96b7fb8b0",
+      "rows": 10000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 0.2327,
+      "cold_query_s": 0.201,
+      "warm_median_s": 0.1852,
+      "warm_iqr_s": [
+        0.1742,
+        0.1916
+      ],
+      "warm_runs_s": [
+        0.1742,
+        0.1722,
+        0.1954,
+        0.1916,
+        0.1852
+      ],
+      "end_to_end_s": 0.4337,
+      "peak_rss_mb": 1035.7,
+      "peak_wset_mb": 1037.2,
+      "result_rows": 20,
+      "result_hash": "d22f705a06ae",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 0.1134,
+      "cold_query_s": 0.0685,
+      "warm_median_s": 0.0234,
+      "warm_iqr_s": [
+        0.0233,
+        0.0241
+      ],
+      "warm_runs_s": [
+        0.0234,
+        0.0241,
+        0.0243,
+        0.0233,
+        0.023
+      ],
+      "end_to_end_s": 0.1819,
+      "peak_rss_mb": 559.7,
+      "peak_wset_mb": 559.7,
+      "result_rows": 20,
+      "result_hash": "76b0414e54c0",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 0.1542,
+      "cold_query_s": 0.0363,
+      "warm_median_s": 0.0138,
+      "warm_iqr_s": [
+        0.0136,
+        0.0152
+      ],
+      "warm_runs_s": [
+        0.0138,
+        0.0136,
+        0.0152,
+        0.0164,
+        0.0129
+      ],
+      "end_to_end_s": 0.1905,
+      "peak_rss_mb": 507.0,
+      "peak_wset_mb": 518.0,
+      "result_rows": 20,
+      "result_hash": "300bd0178a53",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 18.88,
+      "cold_query_s": 0.2218,
+      "warm_median_s": 0.1749,
+      "warm_iqr_s": [
+        0.1715,
+        0.1772
+      ],
+      "warm_runs_s": [
+        0.1704,
+        0.1772,
+        0.1715,
+        0.1749,
+        0.1884
+      ],
+      "end_to_end_s": 130.4806,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 14.1,
+      "result_rows": 20,
+      "result_hash": "15287773fcb3",
+      "rows": 10000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 0.1487,
+      "cold_query_s": 0.7653,
+      "warm_median_s": 0.6847,
+      "warm_iqr_s": [
+        0.6659,
+        0.6992
+      ],
+      "warm_runs_s": [
+        0.7099,
+        0.6992,
+        0.6847,
+        0.6659,
+        0.6472
+      ],
+      "end_to_end_s": 0.9141,
+      "peak_rss_mb": 1549.3,
+      "peak_wset_mb": 1550.6,
+      "result_rows": 191,
+      "result_hash": "2e804f03b5b2",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 0.1163,
+      "cold_query_s": 0.1008,
+      "warm_median_s": 0.0572,
+      "warm_iqr_s": [
+        0.0569,
+        0.0573
+      ],
+      "warm_runs_s": [
+        0.0577,
+        0.0562,
+        0.0569,
+        0.0573,
+        0.0572
+      ],
+      "end_to_end_s": 0.2171,
+      "peak_rss_mb": 757.3,
+      "peak_wset_mb": 757.3,
+      "result_rows": 191,
+      "result_hash": "75905f278bdc",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 0.1358,
+      "cold_query_s": 0.0386,
+      "warm_median_s": 0.0283,
+      "warm_iqr_s": [
+        0.0273,
+        0.0284
+      ],
+      "warm_runs_s": [
+        0.0309,
+        0.0283,
+        0.0284,
+        0.0273,
+        0.027
+      ],
+      "end_to_end_s": 0.1744,
+      "peak_rss_mb": 479.9,
+      "peak_wset_mb": 499.9,
+      "result_rows": 191,
+      "result_hash": "2eab1b089c19",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 18.88,
+      "cold_query_s": 0.4808,
+      "warm_median_s": 0.447,
+      "warm_iqr_s": [
+        0.4315,
+        0.4507
+      ],
+      "warm_runs_s": [
+        0.4315,
+        0.4644,
+        0.447,
+        0.4263,
+        0.4507
+      ],
+      "end_to_end_s": 130.6943,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 14.0,
+      "result_rows": 191,
+      "result_hash": "947990fb1438",
+      "rows": 10000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 0.2065,
+      "cold_query_s": 0.129,
+      "warm_median_s": 0.1142,
+      "warm_iqr_s": [
+        0.1131,
+        0.1158
+      ],
+      "warm_runs_s": [
+        0.1158,
+        0.1142,
+        0.1195,
+        0.1131,
+        0.112
+      ],
+      "end_to_end_s": 0.3354,
+      "peak_rss_mb": 994.8,
+      "peak_wset_mb": 996.5,
+      "result_rows": 18,
+      "result_hash": "d6603cfaf75d",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 0.058,
+      "cold_query_s": 0.0457,
+      "warm_median_s": 0.0134,
+      "warm_iqr_s": [
+        0.0131,
+        0.0135
+      ],
+      "warm_runs_s": [
+        0.0141,
+        0.0131,
+        0.0131,
+        0.0135,
+        0.0134
+      ],
+      "end_to_end_s": 0.1037,
+      "peak_rss_mb": 525.2,
+      "peak_wset_mb": 525.2,
+      "result_rows": 18,
+      "result_hash": "795d505cdedd",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 0.1311,
+      "cold_query_s": 0.021,
+      "warm_median_s": 0.0104,
+      "warm_iqr_s": [
+        0.0103,
+        0.0108
+      ],
+      "warm_runs_s": [
+        0.0108,
+        0.0104,
+        0.0103,
+        0.0097,
+        0.0111
+      ],
+      "end_to_end_s": 0.1521,
+      "peak_rss_mb": 508.9,
+      "peak_wset_mb": 510.5,
+      "result_rows": 18,
+      "result_hash": "72d84cf06130",
+      "rows": 10000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 18.88,
+      "cold_query_s": 0.2665,
+      "warm_median_s": 0.2217,
+      "warm_iqr_s": [
+        0.2146,
+        0.223
+      ],
+      "warm_runs_s": [
+        0.2099,
+        0.2146,
+        0.2217,
+        0.223,
+        0.2254
+      ],
+      "end_to_end_s": 130.5026,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 13.8,
+      "result_rows": 18,
+      "result_hash": "1dd33609c692",
+      "rows": 10000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 3.5038,
+      "cold_query_s": 0.6403,
+      "warm_median_s": 0.5689,
+      "warm_iqr_s": [
+        0.5457,
+        0.5867
+      ],
+      "warm_runs_s": [
+        0.5689,
+        0.516,
+        0.5912,
+        0.5867,
+        0.5457
+      ],
+      "end_to_end_s": 4.1441,
+      "peak_rss_mb": 2525.7,
+      "peak_wset_mb": 2526.5,
+      "result_rows": 24,
+      "result_hash": "f53ac09842fd",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 0.5209,
+      "cold_query_s": 0.0584,
+      "warm_median_s": 0.0338,
+      "warm_iqr_s": [
+        0.0334,
+        0.0351
+      ],
+      "warm_runs_s": [
+        0.0338,
+        0.0351,
+        0.0363,
+        0.0334,
+        0.0319
+      ],
+      "end_to_end_s": 0.5792,
+      "peak_rss_mb": 1747.4,
+      "peak_wset_mb": 1747.4,
+      "result_rows": 24,
+      "result_hash": "adc491be5e50",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 0.4236,
+      "cold_query_s": 0.0342,
+      "warm_median_s": 0.0176,
+      "warm_iqr_s": [
+        0.017,
+        0.0183
+      ],
+      "warm_runs_s": [
+        0.0183,
+        0.0176,
+        0.0169,
+        0.017,
+        0.0203
+      ],
+      "end_to_end_s": 0.4579,
+      "peak_rss_mb": 1770.0,
+      "peak_wset_mb": 1770.0,
+      "result_rows": 24,
+      "result_hash": "59c5d378e99f",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q1_hourly_demand",
+      "threads": 16,
+      "load_s": 110.01,
+      "cold_query_s": 4.0668,
+      "warm_median_s": 0.777,
+      "warm_iqr_s": [
+        0.745,
+        0.785
+      ],
+      "warm_runs_s": [
+        0.8125,
+        0.777,
+        0.7369,
+        0.745,
+        0.785
+      ],
+      "end_to_end_s": 134.4167,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 14.2,
+      "result_rows": 24,
+      "result_hash": "849f2fa8b11b",
+      "rows": 40000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 2.6659,
+      "cold_query_s": 1.0592,
+      "warm_median_s": 0.6071,
+      "warm_iqr_s": [
+        0.6033,
+        0.6587
+      ],
+      "warm_runs_s": [
+        0.7533,
+        0.6071,
+        0.6587,
+        0.6033,
+        0.5539
+      ],
+      "end_to_end_s": 3.7252,
+      "peak_rss_mb": 2319.8,
+      "peak_wset_mb": 2320.6,
+      "result_rows": 20,
+      "result_hash": "6cf3d6620078",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 0.4785,
+      "cold_query_s": 0.1218,
+      "warm_median_s": 0.0767,
+      "warm_iqr_s": [
+        0.0761,
+        0.0772
+      ],
+      "warm_runs_s": [
+        0.0761,
+        0.0776,
+        0.0772,
+        0.0767,
+        0.0752
+      ],
+      "end_to_end_s": 0.6003,
+      "peak_rss_mb": 1833.7,
+      "peak_wset_mb": 1834.9,
+      "result_rows": 20,
+      "result_hash": "fed1157c57ae",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 0.3904,
+      "cold_query_s": 0.0706,
+      "warm_median_s": 0.0443,
+      "warm_iqr_s": [
+        0.042,
+        0.0448
+      ],
+      "warm_runs_s": [
+        0.0415,
+        0.0443,
+        0.045,
+        0.0448,
+        0.042
+      ],
+      "end_to_end_s": 0.461,
+      "peak_rss_mb": 1778.6,
+      "peak_wset_mb": 1778.7,
+      "result_rows": 20,
+      "result_hash": "8e53ae950386",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q2_filter_topn",
+      "threads": 16,
+      "load_s": 110.01,
+      "cold_query_s": 0.7925,
+      "warm_median_s": 0.5353,
+      "warm_iqr_s": [
+        0.5295,
+        0.5453
+      ],
+      "warm_runs_s": [
+        0.5353,
+        0.5453,
+        0.5293,
+        0.5295,
+        0.5485
+      ],
+      "end_to_end_s": 131.0232,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 13.8,
+      "result_rows": 20,
+      "result_hash": "ea3891ddc434",
+      "rows": 40000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 0.9627,
+      "cold_query_s": 4.2361,
+      "warm_median_s": 2.8822,
+      "warm_iqr_s": [
+        2.7875,
+        2.8852
+      ],
+      "warm_runs_s": [
+        3.3086,
+        2.8822,
+        2.7875,
+        2.8852,
+        2.7847
+      ],
+      "end_to_end_s": 5.1988,
+      "peak_rss_mb": 4105.6,
+      "peak_wset_mb": 4105.9,
+      "result_rows": 192,
+      "result_hash": "3ef98d25210e",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 0.4704,
+      "cold_query_s": 0.2464,
+      "warm_median_s": 0.2043,
+      "warm_iqr_s": [
+        0.2035,
+        0.2045
+      ],
+      "warm_runs_s": [
+        0.2013,
+        0.2035,
+        0.2043,
+        0.2045,
+        0.2058
+      ],
+      "end_to_end_s": 0.7168,
+      "peak_rss_mb": 1978.3,
+      "peak_wset_mb": 1978.3,
+      "result_rows": 192,
+      "result_hash": "f6e372e8de66",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 0.3914,
+      "cold_query_s": 0.106,
+      "warm_median_s": 0.0778,
+      "warm_iqr_s": [
+        0.0766,
+        0.0901
+      ],
+      "warm_runs_s": [
+        0.0734,
+        0.0766,
+        0.0778,
+        0.0901,
+        0.0953
+      ],
+      "end_to_end_s": 0.4974,
+      "peak_rss_mb": 1775.1,
+      "peak_wset_mb": 1775.1,
+      "result_rows": 192,
+      "result_hash": "a4e2987fefec",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q3_join_agg",
+      "threads": 16,
+      "load_s": 110.01,
+      "cold_query_s": 1.8783,
+      "warm_median_s": 1.5113,
+      "warm_iqr_s": [
+        1.4382,
+        1.514
+      ],
+      "warm_runs_s": [
+        1.514,
+        1.5113,
+        1.4382,
+        1.4176,
+        1.7078
+      ],
+      "end_to_end_s": 132.1309,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 14.3,
+      "result_rows": 192,
+      "result_hash": "63223f364cca",
+      "rows": 40000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    },
+    {
+      "engine": "pandas",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 0.6812,
+      "cold_query_s": 1.0228,
+      "warm_median_s": 0.3941,
+      "warm_iqr_s": [
+        0.3905,
+        0.401
+      ],
+      "warm_runs_s": [
+        0.3817,
+        0.3905,
+        0.3941,
+        0.401,
+        0.4076
+      ],
+      "end_to_end_s": 1.704,
+      "peak_rss_mb": 3479.4,
+      "peak_wset_mb": 3480.5,
+      "result_rows": 18,
+      "result_hash": "d012fd88f949",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "polars",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 0.4763,
+      "cold_query_s": 0.1069,
+      "warm_median_s": 0.0414,
+      "warm_iqr_s": [
+        0.0412,
+        0.0426
+      ],
+      "warm_runs_s": [
+        0.0414,
+        0.0407,
+        0.0429,
+        0.0426,
+        0.0412
+      ],
+      "end_to_end_s": 0.5832,
+      "peak_rss_mb": 1778.2,
+      "peak_wset_mb": 1779.5,
+      "result_rows": 18,
+      "result_hash": "db7f637a3955",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "duckdb",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 0.4578,
+      "cold_query_s": 0.0453,
+      "warm_median_s": 0.0291,
+      "warm_iqr_s": [
+        0.0285,
+        0.0293
+      ],
+      "warm_runs_s": [
+        0.0291,
+        0.0293,
+        0.0285,
+        0.0313,
+        0.0281
+      ],
+      "end_to_end_s": 0.5031,
+      "peak_rss_mb": 1785.6,
+      "peak_wset_mb": 1785.6,
+      "result_rows": 18,
+      "result_hash": "2c8a9f255f60",
+      "rows": 40000000,
+      "consistent": true
+    },
+    {
+      "engine": "postgres",
+      "query": "Q4_window_rank",
+      "threads": 16,
+      "load_s": 110.01,
+      "cold_query_s": 0.9342,
+      "warm_median_s": 0.7148,
+      "warm_iqr_s": [
+        0.7132,
+        0.7152
+      ],
+      "warm_runs_s": [
+        0.7152,
+        0.7015,
+        0.7148,
+        0.7132,
+        0.7398
+      ],
+      "end_to_end_s": 131.2036,
+      "peak_rss_mb": null,
+      "peak_wset_mb": 14.1,
+      "result_rows": 18,
+      "result_hash": "650c12df73a1",
+      "rows": 40000000,
+      "consistent": true,
+      "memory_note": "server-side, not measured"
+    }
+  ],
+  "notes": [
+    "load and query timed separately; cold = first query in a fresh process (OS file cache warm)",
+    "Pandas groupby/merge are single-threaded; Arrow Parquet reading uses the thread budget",
+    "PostgreSQL peak memory is server-side and not measured (client RSS only); load_s = COPY time"
+  ]
+}

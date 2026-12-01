@@ -1,0 +1,332 @@
+{
+  "questions_with_facts": 33,
+  "facts": 45,
+  "recall@1": 0.601,
+  "recall@3": 0.8535,
+  "recall@5": 0.9293,
+  "recall@8": 0.9293,
+  "mrr": 0.8343,
+  "per_question": [
+    {
+      "id": "s03",
+      "facts": [
+        "data_dictionary:trips: payment_type codes"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "s07",
+      "facts": [
+        "data_dictionary:trips: payment_type codes",
+        "glossary:Tip rate"
+      ],
+      "ranks": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "s09",
+      "facts": [
+        "data_dictionary:trips: passengers and vendor"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "j02",
+      "facts": [
+        "glossary:Revenue",
+        "zone:JFK Airport"
+      ],
+      "ranks": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "j07",
+      "facts": [
+        "data_dictionary:weather_hourly (Open-Meteo, New York City)",
+        "glossary:Rainy hour, heavy rain, cold hour"
+      ],
+      "ranks": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "j08",
+      "facts": [
+        "data_dictionary:weather_hourly (Open-Meteo, New York City)",
+        "glossary:Rainy hour, heavy rain, cold hour"
+      ],
+      "ranks": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "j09",
+      "facts": [
+        "glossary:Airports"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "j10",
+      "facts": [
+        "glossary:Revenue"
+      ],
+      "ranks": [
+        2
+      ]
+    },
+    {
+      "id": "t06",
+      "facts": [
+        "glossary:Rush hours and time of day"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "t07",
+      "facts": [
+        "glossary:Revenue"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "w05",
+      "facts": [
+        "glossary:Revenue"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "w06",
+      "facts": [
+        "glossary:Revenue"
+      ],
+      "ranks": [
+        2
+      ]
+    },
+    {
+      "id": "m02",
+      "facts": [
+        "data_dictionary:weather_hourly (Open-Meteo, New York City)",
+        "glossary:Rainy hour, heavy rain, cold hour"
+      ],
+      "ranks": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "m05",
+      "facts": [
+        "data_dictionary:trips: payment_type codes",
+        "glossary:Airports",
+        "glossary:Tip rate"
+      ],
+      "ranks": [
+        null,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "m07",
+      "facts": [
+        "data_dictionary:weather_hourly (Open-Meteo, New York City)"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "d01",
+      "facts": [
+        "glossary:Relative time windows"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "d02",
+      "facts": [
+        "glossary:Relative time windows"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "d04",
+      "facts": [
+        "glossary:Relative time windows"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "d05",
+      "facts": [
+        "zone:Times Sq/Theatre District"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "d06",
+      "facts": [
+        "zone:LaGuardia Airport",
+        "zone:Penn Station/Madison Sq West"
+      ],
+      "ranks": [
+        null,
+        null
+      ]
+    },
+    {
+      "id": "d07",
+      "facts": [
+        "zone:Midtown*",
+        "zone:Upper East Side*"
+      ],
+      "ranks": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "d08",
+      "facts": [
+        "data_dictionary:trips: payment_type codes"
+      ],
+      "ranks": [
+        2
+      ]
+    },
+    {
+      "id": "d09",
+      "facts": [
+        "zone:JFK Airport"
+      ],
+      "ranks": [
+        null
+      ]
+    },
+    {
+      "id": "d11",
+      "facts": [
+        "data_dictionary:trips: money columns"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "d12",
+      "facts": [
+        "data_dictionary:trips: passengers and vendor"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "d13",
+      "facts": [
+        "glossary:Revenue"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "d14",
+      "facts": [
+        "glossary:Revenue"
+      ],
+      "ranks": [
+        2
+      ]
+    },
+    {
+      "id": "d16",
+      "facts": [
+        "data_dictionary:trips: payment_type codes"
+      ],
+      "ranks": [
+        1
+      ]
+    },
+    {
+      "id": "d19",
+      "facts": [
+        "glossary:Revenue"
+      ],
+      "ranks": [
+        3
+      ]
+    },
+    {
+      "id": "d21",
+      "facts": [
+        "data_dictionary:weather_hourly (Open-Meteo, New York City)",
+        "glossary:Rainy hour, heavy rain, cold hour"
+      ],
+      "ranks": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "d22",
+      "facts": [
+        "data_dictionary:weather_hourly (Open-Meteo, New York City)",
+        "glossary:Rainy hour, heavy rain, cold hour"
+      ],
+      "ranks": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "d23",
+      "facts": [
+        "data_dictionary:weather_hourly (Open-Meteo, New York City)",
+        "glossary:Rainy hour, heavy rain, cold hour"
+      ],
+      "ranks": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "d24",
+      "facts": [
+        "data_dictionary:weather_hourly (Open-Meteo, New York City)"
+      ],
+      "ranks": [
+        5
+      ]
+    }
+  ]
+}

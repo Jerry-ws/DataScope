@@ -1,0 +1,21 @@
+{
+  "frozen_at": "2026-11-30T10:40:25+08:00",
+  "model": "gemini-3.5-flash-lite",
+  "systems": [
+    "zero_shot",
+    "agent",
+    "agent_rag"
+  ],
+  "sealed_test_sha256": "fee18cae92c9c0a6a6e40f0b155860447aa3a25e3a423ea971352ed53dc49879",
+  "files": {
+    "datascope/agent/analyst.py": "fe256c86587b8a21075a2baeeae46d7feb85db26148dbc2baa08df6da0114e0f",
+    "datascope/agent/text2sql.py": "4bc2f37a30e5496c466e1906f21bf5f72623a63dd77925980121b006f3a98f31",
+    "datascope/agent/llm.py": "c75342d1ab35384b2588f19aee0e98417fea48ed77f4b2b58357ac023a8996f0",
+    "datascope/agent/rag.py": "3084f554e783ecfd6243f1aaa0bda4597f68291d27b83c8bc76aee811185c9d0",
+    "datascope/agent/grounding.py": "c451a94db233a670ffe0856df5e0e82fa6ed629532d499fc880c9b79e8b04253",
+    "datascope/bench/text2sql_eval.py": "4414412eccad57a48bc784cbe2767c0af59e101d307643faaf88af24543604ae",
+    "docs/data_dictionary.md": "01a343192d8391980167e17c5e4ce308fa7378c3db9c6d05b5fad82024f966f6",
+    "docs/glossary.md": "aa493b905a6d7fc14928dc43066a2d1d6d86cc94afa7599e2a2bace374e7853f",
+    "$DATASCOPE_DATA_DIR/rag/kb.json": "6709ecf89729c5f15bd7f210f53ddeffa36fbb7d527bc8d1a9e8f54607a42798"
+  }
+}

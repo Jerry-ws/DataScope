@@ -1,0 +1,21 @@
+# Optional PostgreSQL for the benchmark experiments (A: engines, B4: B-tree indexes).
+#   docker compose up -d
+#   set DATASCOPE_PG_DSN=postgresql://datascope:datascope@localhost:5433/datascope  (in .env)
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: datascope
+      POSTGRES_PASSWORD: datascope
+      POSTGRES_DB: datascope
+    ports:
+      - "127.0.0.1:5433:5432"
+    # tuned for an analytical benchmark on a 16-thread / 16 GB machine (same thread budget as the other engines)
+    command: ["postgres", "-c", "shared_buffers=2GB", "-c", "work_mem=256MB", "-c", "effective_cache_size=8GB",
+              "-c", "max_worker_processes=16", "-c", "max_parallel_workers=16",
+              "-c", "max_parallel_workers_per_gather=8", "-c", "maintenance_work_mem=1GB", "-c", "jit=off"]
+    shm_size: 2gb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

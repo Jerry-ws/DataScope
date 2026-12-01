@@ -1,0 +1,32 @@
+{
+  "tag": "dev-v2",
+  "generated_at": "2026-11-30T10:39:08",
+  "difficulty": {
+    "n_hard": 24,
+    "zero_shot_ts_hard": 0.8333333333333334,
+    "zero_shot_ts_all27": 0.8518518518518519,
+    "by_category": {
+      "distractor": "4/4",
+      "multi_step_cte": "4/4",
+      "relative_time": "3/4",
+      "value_lookup": "2/4",
+      "weather_join": "4/4",
+      "window_cte": "3/4"
+    },
+    "ceiling_threshold": 0.85,
+    "verdict": "headroom ok"
+  },
+  "agent_rag": {
+    "n": 10,
+    "ts": 1.0,
+    "used_search_docs": 0.6,
+    "used_search_examples": 0.0,
+    "used_any_search": 0.6,
+    "avg_citations": 2.7,
+    "fallback_used": 0.0,
+    "errors": 0.0,
+    "verbatim_copy_of_cited_example": [],
+    "near_copy_jaccard_0.9": [],
+    "self_example_leak": []
+  }
+}
