@@ -293,7 +293,7 @@ def main(argv=None):
     p.add_argument("--repeats", type=int, default=5)
     p.set_defaults(fn=cmd_bench_b)
 
-    p = sub.add_parser("bench-c", help="experiment C: Text-to-SQL ablation (calls the Claude API)")
+    p = sub.add_parser("bench-c", help="experiment C: Text-to-SQL ablation (calls the configured LLM: Gemini or Claude)")
     p.add_argument("--systems", default="zero_shot,self_correct,schema_linking,values,exec_feedback,exec_retries,agent")
     p.add_argument("--ids")
     p.add_argument("--repeats", type=int, default=3)

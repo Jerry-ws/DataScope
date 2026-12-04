@@ -31,7 +31,7 @@ from ..db import Warehouse
 
 RAW_PATTERN = re.compile(r"yellow_tripdata_(\d{4})-(\d{2})\.parquet$")
 OL_NAMESPACE = "datascope"
-OL_PRODUCER = "https://github.com/datascope/datascope"
+OL_PRODUCER = "https://github.com/Jerry-ws/DataScope"
 OL_SCHEMA = "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunEvent"
 
 
